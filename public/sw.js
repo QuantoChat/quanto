@@ -1,8 +1,8 @@
 /* Quanto service worker: offline app shell and contentless push alerts.
  * It never touches /api traffic, never caches anything but same-origin static files,
  * and never receives message content: relay pushes have no payload. */
-const SHELL = "quanto-shell-v1";
-const ASSETS = "quanto-assets-v1";
+const SHELL = "quanto-shell-v2";
+const ASSETS = "quanto-assets-v2";
 const ASSET_LIMIT = 120;
 const PRECACHE = [
   "/",

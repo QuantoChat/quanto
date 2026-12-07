@@ -17,7 +17,7 @@
   height: 42px;
 }
 .afterlight-brand > svg:nth-child(2) {
-  width: 143px;
+  width: 120px;
   height: 34px;
 }
 .afterlight-brand.compact > svg:first-child {
@@ -846,6 +846,8 @@
 .onboarding .entry-symbol {
   color: #243c59;
   background: #e8eef4;
+  /* Light tile: the logo's white frame turns brand navy so it stays visible. */
+  --quanto-mark-ink: #071d3c;
 }
 .onboarding .entry-symbol svg {
   width: 31px;
@@ -1093,7 +1095,7 @@ a:focus-visible {
     height: 33px;
   }
   .al-nav .afterlight-brand > svg:nth-child(2) {
-    width: 114px;
+    width: 99px;
     height: 28px;
   }
   .al-nav nav {

@@ -1,16 +1,23 @@
-// Renders the iPhone app icon and launch image from the Quanto brand mark (headless Chromium).
+// Renders the iPhone app icon and launch image from the Quanto brand mark
+// (public/brand/quanto-symbol.svg) with headless Chromium.
 // Usage: node ops/ios/render-assets.mjs <repo root>
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.argv[2] || ".";
 const assets = join(root, "ios/App/App/Assets.xcassets");
-const Q =
-  "M43 4C20 4 4 20 4 42s17 38 40 38c5 0 10-1 14-3L92 94 56 64c17-6 26-19 26-33C82 15 65 4 43 4Zm9 7c17 0 27 11 27 26 0 16-12 29-29 29S21 53 21 37c0-15 13-26 31-26Z";
-// The brand mark centred on a full square (iOS rounds the corners itself).
-const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="1024" height="1024"><rect width="112" height="112" fill="#142137"/><g transform="translate(17.6 16.8) scale(.8)"><path fill="#f4bd9f" fill-rule="evenodd" d="${Q}"/></g></svg>`;
+const src = readFileSync(join(root, "public/brand/quanto-symbol.svg"), "utf8");
+const viewBox = src.match(/viewBox="([^"]+)"/)[1];
+const paths = src.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+const mark = (size, f) => {
+  const o = (size * (1 - f)) / 2;
+  return `<svg x="${o}" y="${o}" width="${size * f}" height="${size * f}" viewBox="${viewBox}">${paths}</svg>`;
+};
+// The mark centred on a full square (iOS rounds the corners itself).
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="#071D3C"/>${mark(1024, 0.66)}</svg>`;
 // Launch image: the app background with a small centred mark (shown scaled to fill).
-const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732" width="2732" height="2732"><rect width="2732" height="2732" fill="#0e192a"/><g transform="translate(1213 1206) scale(3.3)"><path fill="#f4bd9f" fill-rule="evenodd" d="${Q}"/></g></svg>`;
+const splash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732" width="2732" height="2732"><rect width="2732" height="2732" fill="#0e192a"/>${mark(2732, 0.13)}</svg>`;
 
 const browser = await chromium.launch({
   executablePath: process.env.QUANTO_CHROME,
