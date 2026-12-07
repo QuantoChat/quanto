@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="public/brand/quanto-symbol.svg" width="72" alt="Quanto">
+  <img src="docs/brand/quanto-banner.png" width="820" alt="Quanto">
 </p>
-
-<h1 align="center">Quanto</h1>
 
 <p align="center">
   A messenger with post-quantum end-to-end encryption that runs in your browser.<br>
