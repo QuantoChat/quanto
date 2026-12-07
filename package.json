@@ -1,21 +1,26 @@
 {
   "name": "quanto",
-  "version": "1.0.0",
-  "description": "Experimental post-quantum encrypted messenger",
-  "main": "index.js",
+  "version": "0.1.0",
+  "description": "Messenger with post-quantum end-to-end encryption (ML-KEM-768, ML-DSA-65)",
   "scripts": {
     "dev": "vite",
     "server": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
     "start": "tsx server/index.ts",
     "test": "tsx --test tests/*.test.ts",
-    "test:e2e": "playwright test",
     "test:contracts": "cd contracts && ${FORGE:-forge} test",
     "build:native": "tsc --noEmit && vite build --mode native",
     "ios:sync": "npm run build:native && cap sync ios"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "messenger",
+    "post-quantum",
+    "end-to-end-encryption",
+    "ml-kem",
+    "ml-dsa",
+    "privacy"
+  ],
+  "author": "Quanto",
   "license": "AGPL-3.0-only",
   "type": "module",
   "dependencies": {
@@ -55,5 +60,13 @@
   "private": true,
   "engines": {
     "node": "24.x"
+  },
+  "homepage": "https://quantochat.xyz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QuantoChat/quanto.git"
+  },
+  "bugs": {
+    "url": "https://github.com/QuantoChat/quanto/issues"
   }
 }

@@ -12,6 +12,9 @@ name: iOS TestFlight
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   testflight:
     # App Store Connect only accepts builds made with a current Xcode/iOS SDK. If GitHub

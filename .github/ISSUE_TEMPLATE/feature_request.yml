@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest something Quanto should do.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: How you imagine it working. Rough is fine.
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy impact
+      description: Optional. Would this reveal anything new to the server, or to other people in a chat?

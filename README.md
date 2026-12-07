@@ -4,7 +4,15 @@
 
 <p align="center">
   A messenger with post-quantum end-to-end encryption that runs in your browser.<br>
-  <a href="https://quantochat.xyz"><b>quantochat.xyz</b></a>
+  <a href="https://quantochat.xyz"><b>quantochat.xyz</b></a> · <a href="SECURITY.md">Security model</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/QuantoChat/quanto/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/QuantoChat/quanto/ci.yml?branch=main&label=tests&style=flat-square&labelColor=071D3C" alt="Tests"></a>
+  <a href="https://github.com/QuantoChat/quanto/releases"><img src="https://img.shields.io/github/v/release/QuantoChat/quanto?style=flat-square&labelColor=071D3C&color=DC8A61" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-DC8A61?style=flat-square&labelColor=071D3C" alt="License: AGPL-3.0"></a>
+  <a href="#how-the-encryption-works"><img src="https://img.shields.io/badge/post--quantum-ML--KEM--768%20%C2%B7%20ML--DSA--65-DC8A61?style=flat-square&labelColor=071D3C" alt="Post-quantum: ML-KEM-768 and ML-DSA-65"></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/status-experimental%2C%20not%20audited-B5533C?style=flat-square&labelColor=071D3C" alt="Status: experimental, not audited"></a>
 </p>
 
 ---
@@ -13,15 +21,18 @@ Messages are encrypted with **ML-KEM-768** and signed with **ML-DSA-65**, the NI
 
 No phone number. Pick a username and a password, and your encrypted identity follows you to any browser.
 
-> **Status: experimental.** Quanto works and is in daily use, but its protocol and code have not been independently audited. It is a custom composition of standard primitives, and an audit of those primitives is not an audit of Quanto. Read [SECURITY.md](SECURITY.md) before trusting it with anything that matters.
+> [!WARNING]
+> **Experimental.** Quanto works and is in daily use, but its protocol and code have not been independently audited. It is a custom composition of standard primitives, and an audit of those primitives is not an audit of Quanto. Read [SECURITY.md](SECURITY.md) before trusting it with anything that matters.
 
 <p align="center">
-  <img src="docs/screenshots/payments.png" width="760" alt="A chat with an on-chain payment request and a confirmed payment">
+  <img src="docs/screenshots/chat-desktop.png" width="860" alt="A direct chat: a payment request, a confirmed 0.05 ETH payment on Base, and a reply with a reaction">
 </p>
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="520" alt="Settings sheet">
+  <img src="docs/screenshots/group-desktop.png" width="520" alt="An encrypted group chat with three members">
   &nbsp;
-  <img src="docs/screenshots/phone.png" width="210" alt="Settings on a phone">
+  <img src="docs/screenshots/chat-phone.png" width="161" alt="The same payment on a phone">
+  &nbsp;
+  <img src="docs/screenshots/settings-phone.png" width="161" alt="Settings on a phone">
 </p>
 
 ## What it does
@@ -104,7 +115,7 @@ The client talks to the relay directly and falls back to the static host's `/api
 - **Payments:** [`viem`](https://viem.sh) for EVM chains, Solana JSON-RPC, memo- and calldata-tagged transfers
 - **Mobile:** Capacitor 9 for iOS
 - **Contracts:** an optional Solidity identity anchor with Foundry tests, not deployed
-- **Tests:** 176 unit and integration tests (`node:test`), plus Playwright end-to-end runs covering chats, groups, calls, payments and settings
+- **Tests:** 176 unit and integration tests (`node:test`), plus Playwright end-to-end runs before each release covering chats, groups, calls, payments and settings (those scripts are not in this repository yet)
 
 ## Run it yourself
 
@@ -140,6 +151,19 @@ contracts/   optional on-chain identity anchor (Foundry)
 ios/         Capacitor iOS project
 ops/         smoke tests and probes
 ```
+
+## Roadmap
+
+Planned work, not yet scheduled:
+
+- **Forward secrecy.** A Signal-style ratchet, so a stolen device key can't open messages captured earlier.
+- **A revised group protocol** that closes the two open group issues listed above.
+- **The iOS app on the App Store.** The Capacitor build exists but hasn't been submitted.
+- **An independent review** of the protocol and the code.
+
+## Contributing
+
+Bug reports, protocol review and small pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). What changed in each release is in the [changelog](CHANGELOG.md).
 
 ## Security reports
 
