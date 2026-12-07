@@ -1,0 +1,20 @@
+{
+  "appId": "xyz.quantochat.app",
+  "appName": "Quanto",
+  "webDir": "dist-native",
+  "backgroundColor": "#0e192a",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0e192a",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "native",
+      "style": "DARK"
+    },
+    "StatusBar": {
+      "style": "DARK"
+    }
+  }
+}

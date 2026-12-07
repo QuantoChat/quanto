@@ -1,0 +1,22 @@
+node_modules/
+dist/
+data/
+test-results/
+playwright-report/
+.env
+*.log
+.vercel
+.env*
+
+.vercel/
+ops/relay.env
+contracts/out/
+contracts/cache/
+
+ops/turn-secret.env
+
+ops/metered.env
+node_modules
+
+# iPhone app bundle (vite build --mode native)
+dist-native/

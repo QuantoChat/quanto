@@ -1,0 +1,304 @@
+/* ---- Calls: full screen, edge to edge (FaceTime-style) ---- */
+.is-unlocked dialog.call-overlay {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  background: #070b12;
+}
+.is-unlocked dialog.call-overlay::backdrop {
+  background: #000;
+}
+.is-unlocked .call-overlay .call-surface {
+  position: relative;
+  height: 100%;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    #2c3f5c 0%,
+    #142137 55%,
+    #0a1220 100%
+  );
+}
+.is-unlocked .call-overlay .call-stage {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0 !important;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.is-unlocked .call-overlay .call-remote {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  background: #000;
+  transition: opacity 0.3s ease;
+}
+/* Your own camera: a small floating tile, mirrored like a mirror. */
+.is-unlocked .call-overlay .call-local {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top) + 16px);
+  right: 16px;
+  width: clamp(96px, 26vw, 150px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 18px;
+  object-fit: cover;
+  background: #1b2638;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transform: scaleX(-1);
+  transition:
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    right 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.35s ease;
+}
+@media (min-aspect-ratio: 1/1) {
+  .is-unlocked .call-overlay .call-local {
+    width: clamp(150px, 17vw, 260px);
+    aspect-ratio: 4 / 3;
+  }
+}
+/* Before the other side picks up, your camera fills the screen. */
+.is-unlocked .call-overlay .with-video:not(.live) .call-local {
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.is-unlocked .call-overlay .with-video:not(.live) .call-remote {
+  opacity: 0;
+}
+/* Soft shade at the top and bottom so names and buttons stay readable over video. */
+.is-unlocked .call-overlay .with-video::before,
+.is-unlocked .call-overlay .with-video::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 170px;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.is-unlocked .call-overlay .with-video::before {
+  top: 0;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), transparent);
+}
+.is-unlocked .call-overlay .with-video::after {
+  bottom: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+}
+.is-unlocked .call-overlay .call-top {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 16px);
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.is-unlocked .call-overlay .with-video .call-top {
+  display: none;
+}
+.is-unlocked .call-overlay .call-avatar {
+  width: 132px;
+  height: 132px;
+  font-size: 44px;
+}
+.is-unlocked .call-overlay .call-title {
+  position: static;
+  text-align: center;
+  z-index: 4;
+}
+.is-unlocked .call-overlay .call-title h2 {
+  font-size: 30px;
+  margin: 0;
+  color: #fff;
+}
+.is-unlocked .call-overlay .with-video .call-title {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 18px);
+  left: 20px;
+  right: 190px;
+  text-align: left;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.3s ease;
+}
+.is-unlocked .call-overlay .with-video .call-title h2 {
+  font-size: 22px;
+}
+.is-unlocked .call-overlay .with-video .call-title p {
+  color: rgba(255, 255, 255, 0.88);
+}
+/* Floating buttons */
+.is-unlocked .call-overlay .call-controls {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 26px);
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: rgba(22, 28, 40, 0.55);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.is-unlocked .call-overlay .call-controls button {
+  width: 58px;
+  height: 58px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.is-unlocked .call-overlay .call-controls button svg {
+  width: 24px;
+  height: 24px;
+}
+.is-unlocked .call-overlay .call-controls button > span {
+  display: none;
+}
+.is-unlocked .call-overlay .call-controls button[aria-pressed="true"] {
+  background: #fff;
+  color: #10151f;
+}
+.is-unlocked .call-overlay .call-controls .call-end {
+  background: #ff3b30;
+  color: #fff;
+}
+.is-unlocked .call-overlay .call-controls .call-accept {
+  background: #34c759;
+  color: #fff;
+}
+.is-unlocked .call-overlay .call-controls button:disabled {
+  opacity: 0.45;
+}
+/* While video is live, buttons fade away until you move or tap. */
+.is-unlocked .call-overlay .with-video.live.idle .call-controls {
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  pointer-events: none;
+}
+.is-unlocked .call-overlay .with-video.live.idle .call-title,
+.is-unlocked .call-overlay .with-video.live.idle::before,
+.is-unlocked .call-overlay .with-video.live.idle::after {
+  opacity: 0;
+}
+.is-unlocked .call-overlay .call-disclosure {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 108px);
+  z-index: 4;
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.is-unlocked .call-overlay .with-video.live .call-disclosure {
+  display: none;
+}
+.is-unlocked .call-overlay .call-inline-notice {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 76px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(560px, calc(100% - 32px));
+  margin: 0;
+}
+.is-unlocked .call-overlay .call-effects {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 112px);
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(520px, calc(100% - 32px));
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-unlocked .call-overlay .call-local,
+  .is-unlocked .call-overlay .call-controls,
+  .is-unlocked .call-overlay .call-remote {
+    transition: none;
+  }
+}
+/* The old framed layout put the name in a frosted box; on a full-screen call it is plain text. */
+.is-unlocked .call-overlay .call-title {
+  bottom: auto;
+  padding: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+}
+.is-unlocked .call-overlay .call-title h2 {
+  margin: 0 0 4px;
+}
+.is-unlocked .call-overlay .call-disclosure {
+  max-width: none;
+}
+/* Incoming video call: no video yet, so the name sits under the picture like a voice call. */
+.is-unlocked .call-overlay .with-video.incoming .call-title {
+  position: static;
+  text-align: center;
+  text-shadow: none;
+}
+.is-unlocked .call-overlay .with-video.incoming .call-title h2 {
+  font-size: 30px;
+}
+
+/* Calls from people you haven't added */
+.call-title .call-stranger {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #4a3418cc;
+  color: #ffd08a;
+  font-size: 12.5px;
+  font-weight: 650;
+}

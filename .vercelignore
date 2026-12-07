@@ -1,0 +1,9 @@
+data/
+ops/
+contracts/
+tests/
+test-results/
+playwright-report/
+*.log
+.env*
+server/

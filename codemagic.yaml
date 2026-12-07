@@ -1,0 +1,41 @@
+# Codemagic alternative to .github/workflows/ios-testflight.yml (see docs/IOS-TESTFLIGHT.md).
+# In Codemagic: Teams → Integrations → App Store Connect, add the API key and name it
+# "Quanto App Store Connect"; set APP_STORE_APPLE_ID (the app's numeric Apple ID from
+# App Store Connect → App Information) in the "quanto_ios" environment group.
+workflows:
+  ios-testflight:
+    name: Quanto iOS → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Quanto App Store Connect
+    environment:
+      groups:
+        - quanto_ios
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: xyz.quantochat.app # keep equal to appId in capacitor.config.json
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install
+        script: npm ci
+      - name: Build the app bundle and copy it into the iOS project
+        script: |
+          npm run build:native
+          npx cap sync ios
+      - name: Use the signing files Codemagic fetched
+        script: xcode-project use-profiles
+      - name: Build the signed app
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$((LATEST + 1))"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

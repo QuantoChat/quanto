@@ -1,0 +1,24 @@
+.push-settings button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.push-pause {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.push-pause input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.push-note {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--accent);
+}

@@ -1,0 +1,254 @@
+/*
+ * Afterlight polish (2026-12-05). Brings the workspace closer to the selected Afterlight board:
+ * readable type, three surface tones with the brand's dawn light, rounder bubbles and avatars,
+ * pill buttons. Layout, features and copy are unchanged. Remove this import to roll back.
+ */
+.app.is-unlocked {
+  --muted: #b0bccb;
+}
+
+/* Surfaces: rail, list and conversation get distinct tones instead of one flat navy. */
+.is-unlocked .rail {
+  background: #0a1320;
+  border-right-color: #1b283a;
+}
+.is-unlocked .chat-list {
+  background: #0e1929;
+  border-right: 1px solid #1d2b3f;
+}
+.is-unlocked .chat-header {
+  background: #111d30;
+  border-bottom-color: #1f2e44;
+}
+.is-unlocked .message-scroll,
+.is-unlocked .chat-pane {
+  background-color: #111d30;
+  background-image:
+    radial-gradient(110% 70% at 100% 115%, rgba(240, 185, 155, 0.1), transparent 58%),
+    radial-gradient(80% 55% at 0% -10%, rgba(132, 150, 199, 0.08), transparent 60%);
+}
+.is-unlocked .privacy-strip {
+  background: transparent;
+  border-bottom: 1px solid #1d2c41;
+  color: #b6c2d1;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.is-unlocked .privacy-strip > button {
+  font-size: 12px;
+  color: #d9c2b4;
+}
+
+/* Type: nothing essential below 11px; labels read brighter than the values they describe. */
+.is-unlocked .rail-button {
+  height: 62px;
+}
+.is-unlocked .rail-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.is-unlocked .conversation-top strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.is-unlocked .conversation .preview {
+  font-size: 13.5px;
+  color: #a9b6c7;
+}
+.is-unlocked .conversation-top time {
+  font-size: 11.5px;
+  color: #95a5ba;
+}
+.is-unlocked .conversation.selected {
+  background: linear-gradient(90deg, rgba(240, 185, 155, 0.1), rgba(240, 185, 155, 0.03));
+}
+.is-unlocked .conversation.selected:before {
+  width: 3px;
+  border-radius: 3px;
+}
+.is-unlocked .empty-chat h2 {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  word-spacing: 0.08em;
+}
+.is-unlocked .empty-chat p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #b3c0cf;
+}
+.is-unlocked .empty-chat-caption {
+  font-size: 12.5px;
+  color: #a6b5c7;
+}
+.is-unlocked .detail-row strong {
+  color: #dce4ee;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.is-unlocked .detail-row span {
+  color: #a7b5c7;
+}
+
+/* Avatars: circles lit like the Afterlight app icon. */
+.is-unlocked .avatar,
+.is-unlocked .conversation.selected .avatar {
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(155deg, #26385a 0%, #5d6f97 58%, #c9b2b8 100%);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 2px rgba(5, 10, 20, 0.45);
+}
+.is-unlocked .avatar.color-1 {
+  background: linear-gradient(155deg, #2e3f63 0%, #8a6f86 60%, #e9b393 100%);
+  color: #fff;
+}
+.is-unlocked .avatar.color-2 {
+  background: linear-gradient(155deg, #213450 0%, #4f7299 60%, #b9cde0 100%);
+  color: #fff;
+}
+.is-unlocked .avatar.color-3 {
+  background: linear-gradient(155deg, #2a2f52 0%, #6c5a8e 60%, #d7a6b6 100%);
+  color: #fff;
+}
+.is-unlocked .avatar.color-4 {
+  background: linear-gradient(155deg, #1d3747 0%, #4e7c84 60%, #e2c49a 100%);
+  color: #fff;
+}
+
+/* Messages: softer shapes, lifted outgoing bubbles, menu button no longer covers text. */
+.is-unlocked .message-bubble {
+  background: #1a283d;
+  border-color: #2a3a52;
+  border-radius: 20px 20px 20px 6px;
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.75);
+}
+.is-unlocked .outgoing .message-bubble {
+  background: linear-gradient(180deg, #4b5d82 0%, #3e4f71 100%);
+  border-color: #5a6e94;
+  border-radius: 20px 20px 6px 20px;
+}
+.is-unlocked .message-bubble > p {
+  padding-right: 30px;
+}
+.is-unlocked .message-more {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e9f1;
+}
+.is-unlocked .date-divider > span {
+  background: rgba(17, 29, 48, 0.85);
+  border: 1px solid #2a3a52;
+  font-size: 11.5px;
+}
+.is-unlocked .composer {
+  border-radius: 24px;
+  background: #15223a;
+  border-color: #2b3c56;
+  box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.9);
+}
+.is-unlocked .composer:focus-within {
+  border-color: #b98f7a;
+}
+
+/* Marks and hints: round, lit from below, no stray placeholder bar. */
+.is-unlocked .empty-chat-mark {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 125%, rgba(240, 185, 155, 0.38), transparent 62%),
+    #17263c;
+  border-color: #2e4059;
+}
+.is-unlocked .invite-hint {
+  border-radius: 18px;
+  background: linear-gradient(180deg, #16243a, #111d30);
+  border-color: #2a3b54;
+  text-align: center;
+}
+.is-unlocked .invite-symbol {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 125%, rgba(240, 185, 155, 0.45), transparent 62%),
+    #1d2c44;
+  border: 1px solid #33455f;
+  color: #f0bd9f;
+}
+
+/* Notices: crisp translucent tint instead of an opaque muddy band. */
+.is-unlocked .sync-error {
+  background: rgba(232, 128, 120, 0.1);
+  border: 0;
+  border-bottom: 1px solid rgba(232, 128, 120, 0.3);
+  color: #f6cbc6;
+  font-size: 13px;
+}
+
+/* Buttons: pill shapes from the board, larger hit areas for member actions. */
+.is-unlocked .primary {
+  border-radius: 999px;
+  padding-inline: 22px;
+  min-height: 42px;
+  box-shadow: 0 10px 24px -14px rgba(240, 185, 155, 0.7);
+}
+.is-unlocked .secondary {
+  border-radius: 999px;
+  min-height: 40px;
+  padding-inline: 18px;
+}
+.is-unlocked .channel-members > div {
+  padding-block: 10px;
+  font-size: 14px;
+}
+.is-unlocked .channel-members small {
+  font-size: 12px;
+}
+.is-unlocked .channel-members button {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: 999px;
+}
+.is-unlocked .modal {
+  border-radius: 22px;
+}
+
+/* Empty screens borrow the Afterlight architecture artwork, faded into the workspace navy. */
+.is-unlocked .message-scroll:has(.empty-chat),
+.is-unlocked .chat-pane:has(> .workspace-welcome),
+.is-unlocked .channel-feed:has(.channel-gate) {
+  background:
+    linear-gradient(180deg, #111d30 0%, rgba(17, 29, 48, 0.8) 26%, rgba(17, 29, 48, 0.64) 60%, #111d30 100%),
+    url("/brand/afterlight-architecture.png") center 58% / cover no-repeat,
+    #111d30;
+}
+.is-unlocked .empty-chat h2 {
+  text-wrap: balance;
+}
+/* Conversations keep a stronger dawn glow along the bottom edge, as on the Afterlight board. */
+.is-unlocked .message-scroll:not(:has(.empty-chat)) {
+  background-image:
+    radial-gradient(120% 60% at 70% 118%, rgba(240, 185, 155, 0.16), transparent 60%),
+    radial-gradient(80% 55% at 0% -10%, rgba(132, 150, 199, 0.08), transparent 60%);
+}
+.is-unlocked .conversation.selected {
+  background: linear-gradient(90deg, #22314a, #1a283d);
+}
+/* Channel subscribers: an inset card instead of a full-width band. */
+.is-unlocked .channel-members {
+  margin: 16px 20px 0;
+  border-radius: 16px;
+  border: 1px solid #2a3b54;
+  background: #142238;
+  padding-inline: 18px;
+}
+@media (max-width: 620px) {
+  .is-unlocked .invite-hint {
+    max-width: none;
+    margin: 20px 16px;
+  }
+}
