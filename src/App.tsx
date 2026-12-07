@@ -52,14 +52,14 @@ import {
   Info,
   Bookmark,
   LogOut,
-  UserRound,
   Upload,
   KeyRound,
-  Menu,
   AlertCircle,
   RefreshCw,
   Eye,
   Trash2,
+  Radio,
+  Ban,
 } from "lucide-react";
 import { stringToHex } from "viem";
 import {
@@ -330,8 +330,24 @@ function Security() {
     </div>
   );
 }
+/** True while the chat list and the open chat sit side by side (wider than the phone layout in style.css). */
+function useWide() {
+  const query = "(min-width: 621px)";
+  const [wide, setWide] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const m = matchMedia(query);
+    const update = () => setWide(m.matches);
+    m.addEventListener("change", update);
+    update();
+    return () => m.removeEventListener("change", update);
+  }, []);
+  return wide;
+}
 export default function App() {
   const [showGroups, setShowGroups] = useState(false);
+  const wide = useWide();
+  // Wide screens: Groups and Channels render their own list into this sidebar element.
+  const [sideSlot, setSideSlot] = useState<HTMLDivElement | null>(null);
   const [showTelegram, setShowTelegram] = useState(false);
   const [forwarding, setForwarding] = useState<Content | null>(null);
   const [showChannels, setShowChannels] = useState(false);
@@ -2021,17 +2037,6 @@ export default function App() {
         <ShieldCheck size={17} />
         {contact.verified ? "Fingerprint verified" : "Fingerprint not verified"}
       </div>
-      {!saved && (
-        <button
-          className="secondary"
-          disabled={busy || blockedIds === null}
-          onClick={toggleBlock}
-        >
-          {blockedIds?.includes(contact.card.id)
-            ? "Unblock contact"
-            : "Block contact"}
-        </button>
-      )}
       {blockedIds?.includes(contact.card.id) && (
         <p role="status">
           This contact is blocked. Existing history is retained.
@@ -2086,6 +2091,19 @@ export default function App() {
         A wallet link proves a signature, not a person’s identity. Ethereum
         transactions remain public.
       </p>
+      {!saved && (
+        <button
+          type="button"
+          className="danger-row"
+          disabled={busy || blockedIds === null}
+          onClick={toggleBlock}
+        >
+          <Ban size={18} />
+          {blockedIds?.includes(contact.card.id)
+            ? "Unblock contact"
+            : "Block contact"}
+        </button>
+      )}
       <button
         type="button"
         className="danger-row"
@@ -2096,6 +2114,7 @@ export default function App() {
       </button>
     </>
   );
+  const sideList = wide && (showGroups || showChannels);
   return (
     <div ref={root} className={"app " + (!u ? "is-locked" : "is-unlocked")}>
       {!u ? (
@@ -2384,22 +2403,11 @@ export default function App() {
             </button>
             <button
               className="rail-button"
-              aria-label="My identity"
-              onClick={() => {
-                setError("");
-                setPanel("identity");
-              }}
-            >
-              <UserRound />
-              <span className="rail-label">Profile</span>
-            </button>
-            <button
-              className="rail-button"
               aria-label="Security details"
               onClick={() => setPanel("security")}
             >
               <ShieldCheck />
-              <span className="rail-label">Privacy</span>
+              <span className="rail-label">Security</span>
             </button>
             <div className="rail-spacer" />
             <button
@@ -2428,13 +2436,6 @@ export default function App() {
                 <span className="small muted">Your conversations</span>
               </div>
               <button
-                className="icon-button mobile-menu"
-                aria-label="My identity"
-                onClick={() => setPanel("identity")}
-              >
-                <Menu />
-              </button>
-              <button
                 className="compose-new"
                 aria-label="New conversation"
                 onClick={() => {
@@ -2451,7 +2452,13 @@ export default function App() {
               <Search size={18} />
               <input
                 aria-label="Search chats and people"
-                placeholder="Search chats or @username"
+                placeholder={
+                  sideList
+                    ? showGroups
+                      ? "Search groups"
+                      : "Search your channels"
+                    : "Search chats or @username"
+                }
                 maxLength={60}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -2494,7 +2501,7 @@ export default function App() {
                   setMobileChat(true);
                 }}
               >
-                <Bookmark size={15} /> Channels
+                <Radio size={15} /> Channels
               </button>
               {tgConfigured && (
                 <button
@@ -2513,13 +2520,14 @@ export default function App() {
                 </button>
               )}
             </nav>
-            <div className="list-tabs">
+            {sideList && <div className="side-list" ref={setSideSlot} />}
+            <div className="list-tabs" hidden={sideList}>
               <span>
                 Direct conversations <b>{u.profile.contacts.length}</b>
               </span>
               <LockKeyhole size={15} />
             </div>
-            <div className="conversations">
+            <div className="conversations" hidden={sideList}>
               {orderChats(u.profile.contacts)
                 // A deleted chat comes back when a new message arrives (or by search).
                 .filter(
@@ -2726,6 +2734,8 @@ export default function App() {
               <Suspense fallback={<div className="pane-loading" />}>
               <Channels
                 onForward={setForwarding}
+                sideSlot={sideList ? sideSlot : null}
+                filter={query}
                 identity={u.profile.identity}
                 contacts={u.profile.contacts}
                 initialId={channelLink}
@@ -2740,6 +2750,8 @@ export default function App() {
               <Suspense fallback={<div className="pane-loading" />}>
               <Groups
                 onForward={setForwarding}
+                sideSlot={sideList ? sideSlot : null}
+                filter={query}
                 identity={u.profile.identity}
                 contacts={u.profile.contacts}
                 latest={roomLatest}
@@ -2859,7 +2871,21 @@ export default function App() {
                 )}
                 <div className="privacy-strip">
                   <LockKeyhole size={13} />
-                  <span>End-to-end encrypted content</span>
+                  <span>End-to-end encrypted</span>
+                  {!saved && !contact.verified && (
+                    <button
+                      className="strip-verify"
+                      onClick={() => {
+                        setDetails(true);
+                        setVerified(false);
+                      }}
+                    >
+                      <span className="strip-wide">
+                        Not verified yet · compare fingerprints
+                      </span>
+                      <span className="strip-narrow">Not verified yet</span>
+                    </button>
+                  )}
                   <button onClick={() => setPanel("security")}>
                     Experimental build <Info size={13} />
                   </button>
@@ -2874,14 +2900,6 @@ export default function App() {
                     >
                       <RefreshCw size={16} />
                     </button>
-                  </div>
-                )}
-                {!saved && !contact.verified && (
-                  <div className="sync-error" role="status">
-                    <AlertCircle size={16} />
-                    <span>
-                      Encrypted end to end. Not verified yet — compare fingerprints in details to rule out an impersonator.
-                    </span>
                   </div>
                 )}
                 {!!hidden && (
@@ -3809,12 +3827,23 @@ export default function App() {
                 contact card file.
               </p>
               <label>
-                Contact card
+                Username or link
                 <textarea
                   className="card-input"
+                  rows={1}
                   placeholder="@username or contact link"
                   value={cardText}
                   onChange={(e) => setCardText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing
+                    ) {
+                      e.preventDefault();
+                      if (cardText.trim() && !busy) void inspectCard();
+                    }
+                  }}
                   maxLength={25000}
                 />
               </label>

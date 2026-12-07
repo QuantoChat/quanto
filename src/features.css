@@ -1062,3 +1062,170 @@ input[type="file"][hidden] {
     display: none;
   }
 }
+
+/* ---- visual audit 2026-12-07 ---- */
+
+/* #1 Wide screens: Groups and Channels list themselves in the sidebar. */
+.chat-list [hidden] {
+  display: none !important;
+}
+.side-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.side-list > .conversations {
+  flex: 1;
+  min-height: 0;
+}
+.is-unlocked .side-rows .group-row {
+  position: relative;
+  align-items: center;
+  min-height: 82px;
+  margin: 3px 0;
+  padding: 15px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+}
+.is-unlocked .side-rows .group-row:hover {
+  background: #1b2b42;
+}
+.is-unlocked .side-rows .group-row.selected {
+  background: #26364e;
+}
+.is-unlocked .side-rows .group-row.selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  border-radius: 2px;
+  background: #f0b99b;
+}
+.is-unlocked .side-rows .group-avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+}
+.is-unlocked .side-empty {
+  margin: 16px 12px;
+  color: #8fa1b8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* #2 One status line above a chat: encryption, verification, experimental. */
+.is-unlocked .privacy-strip .strip-verify {
+  color: #f4b9a5;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #f4b9a566;
+  text-underline-offset: 3px;
+}
+.is-unlocked .privacy-strip .strip-verify:hover {
+  color: #ffd2c2;
+}
+.is-unlocked .privacy-strip .strip-narrow {
+  display: none;
+}
+.is-unlocked .group-strip .strip-roster {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8fa1b8;
+}
+.is-unlocked .group-strip .strip-roster::before {
+  content: "· ";
+}
+@media (max-width: 620px) {
+  .is-unlocked .privacy-strip .strip-wide {
+    display: none;
+  }
+  .is-unlocked .privacy-strip .strip-narrow {
+    display: inline;
+  }
+  .is-unlocked .privacy-strip .strip-verify {
+    font-size: 10px;
+  }
+}
+
+/* #3 The ··· button appears on hover/focus with a mouse; touch keeps it faint, plus press-and-hold. */
+@media (hover: hover) {
+  .is-unlocked .message-more {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .is-unlocked .message-bubble:hover .message-more,
+  .is-unlocked .group-bubble:hover .message-more,
+  .is-unlocked .channel-post:hover .message-more,
+  .is-unlocked .message-more:focus-visible,
+  .is-unlocked .message-more[aria-expanded="true"] {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .is-unlocked .message-more {
+    opacity: 0.45;
+    background: transparent;
+  }
+  .is-unlocked .message-more[aria-expanded="true"] {
+    opacity: 1;
+  }
+  .is-unlocked .message-bubble,
+  .is-unlocked .group-bubble,
+  .is-unlocked .channel-post {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* #4 The group message box matches the direct-chat one: rounded, no square focus box. */
+.is-unlocked .group-composer {
+  margin: 12px 26px 14px;
+  padding: 9px;
+  gap: 7px;
+  border: 1px solid #2b3c56;
+  border-radius: 24px;
+  background: #15223a;
+  box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.9);
+}
+.is-unlocked .group-composer:focus-within {
+  border-color: #b98f7a;
+}
+.is-unlocked .group-composer textarea {
+  min-height: 0;
+  padding: 10px 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  outline: none;
+}
+@media (max-width: 700px) {
+  .is-unlocked .group-composer {
+    margin: 10px 8px max(12px, env(safe-area-inset-bottom));
+    padding: 6px;
+    gap: 3px;
+  }
+  .is-unlocked .group-composer textarea {
+    font-size: 16px;
+    padding: 9px 4px;
+  }
+}
+
+/* #10 "New conversation": a one-line field that grows only for a pasted contact card. */
+.is-unlocked .modal .card-input {
+  height: auto;
+  min-height: 50px;
+  max-height: 168px;
+  padding: 13px 15px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  resize: none;
+  field-sizing: content;
+}

@@ -1,5 +1,6 @@
 import { departed, noteDeparted } from "./departures";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   Radio,
@@ -53,12 +54,18 @@ export default function Channels({
   initialId,
   close,
   onForward,
+  sideSlot = null,
+  filter = "",
 }: {
   identity: Identity;
   contacts: Contact[];
   initialId?: string;
   close: () => void;
   onForward: (c: Content) => void;
+  /** Wide screens: the app sidebar element the channel list renders into. */
+  sideSlot?: HTMLElement | null;
+  /** The sidebar search text (filters the sidebar list). */
+  filter?: string;
 }) {
   const [list, setList] = useState<Channel[]>([]),
     [query, setQuery] = useState(""),
@@ -75,7 +82,9 @@ export default function Channels({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [hidden, setHidden] = useState(0),
-    [manage, setManage] = useState(false);
+    [manage, setManage] = useState(false),
+    // Channels you own or follow, for the wide-screen sidebar.
+    [mine, setMine] = useState<Channel[] | null>(null);
   const input = useRef<HTMLTextAreaElement>(null),
     alive = useRef(true),
     generation = useRef(0),
@@ -100,12 +109,21 @@ export default function Channels({
           const checked = await Promise.allSettled(
             (Array.isArray(r.channels) ? r.channels : []).map(verifyChannel),
           );
-          if (!stopped)
-            setList(
-              checked.flatMap((x) =>
-                x.status === "fulfilled" ? [x.value] : [],
-              ),
+          if (!stopped) {
+            const ok = checked.flatMap((x) =>
+              x.status === "fulfilled" ? [x.value] : [],
             );
+            setList(ok);
+            if (!query)
+              setMine(
+                ok.filter(
+                  (c) =>
+                    c.owner === identity.card.id ||
+                    c.state === "active" ||
+                    c.state === "pending",
+                ),
+              );
+          }
         })
         .catch((e) => {
           if (!stopped) setError(e.message);
@@ -379,6 +397,7 @@ export default function Channels({
         setError("Could not share the link.");
     }
   }
+  const sideQuery = filter.trim().replace(/^@/, "").toLowerCase();
   return (
     <section className="channels-view">
       <header className="chat-header">
@@ -778,6 +797,59 @@ export default function Channels({
           )}
         </>
       )}
+      {sideSlot &&
+        createPortal(
+          <>
+            <div className="list-tabs">
+              <span>
+                Your channels <b>{mine?.length ?? 0}</b>
+              </span>
+              <Radio size={15} />
+            </div>
+            <div className="conversations side-rows">
+              {(mine || [])
+                .filter(
+                  (c) =>
+                    !sideQuery ||
+                    (c.name + " " + c.handle).toLowerCase().includes(sideQuery),
+                )
+                .map((c) => (
+                  <button
+                    key={c.id}
+                    className={
+                      "group-row side-channel" +
+                      (selected === c.id ? " selected" : "")
+                    }
+                    onClick={() => {
+                      setSelected(c.id);
+                      setError("");
+                    }}
+                  >
+                    <span className="group-avatar">
+                      {c.visibility === "private" ? (
+                        <LockKeyhole size={18} />
+                      ) : (
+                        <Radio size={18} />
+                      )}
+                    </span>
+                    <span>
+                      <strong>{c.name}</strong>
+                      <small>
+                        @{c.handle}
+                        {c.owner === identity.card.id ? " · yours" : ""}
+                      </small>
+                    </span>
+                  </button>
+                ))}
+              {mine && !mine.length && (
+                <p className="side-empty">
+                  Channels you follow or create show up here.
+                </p>
+              )}
+            </div>
+          </>,
+          sideSlot,
+        )}
     </section>
   );
 }

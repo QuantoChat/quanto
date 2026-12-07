@@ -444,7 +444,7 @@
 .al-section-intro > p:last-child {
   max-width: 570px;
   font-size: 17px;
-  color: #667386;
+  color: #4f5d70;
   line-height: 1.8;
 }
 .al-privacy-rows article {
@@ -456,7 +456,7 @@
 }
 .al-row-label {
   font-size: 14px;
-  color: #657386;
+  color: #536175;
   padding-top: 4px;
 }
 .al-privacy-rows h3 {
@@ -468,7 +468,7 @@
 .al-privacy-rows p {
   font-size: 15px;
   line-height: 1.8;
-  color: #657386;
+  color: #4f5d70;
   max-width: 680px;
   margin: 0;
 }
@@ -519,7 +519,7 @@
   margin: 0;
 }
 .al-experience-head > p {
-  color: #697689;
+  color: #536175;
   font-size: 15px;
   margin-bottom: 5px;
 }
@@ -555,7 +555,11 @@
   color: #fff;
 }
 .al-product-copy [role="tabpanel"] {
-  padding-top: 42px;
+  padding: 42px 0 32px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .al-product-copy h3 {
   font-size: 30px;
@@ -567,7 +571,7 @@
 }
 .al-product-copy p {
   font-size: 15px;
-  color: #5c6d80;
+  color: #4b5b6e;
   line-height: 1.85;
 }
 .al-product-copy .al-product-note {
@@ -852,6 +856,18 @@
 .onboarding .entry-symbol svg {
   width: 31px;
   height: 31px;
+}
+/* "Log in" / "Create an account": brand navy with an orange underline (was the only blue on the site). */
+.onboarding .entry-form .text-button {
+  color: #17283f;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #dc8a61;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.onboarding .entry-form .text-button:hover:not(:disabled) {
+  color: #a65630;
 }
 .onboarding .welcome-foot {
   color: #d0dce9;

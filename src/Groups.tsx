@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   Users,
@@ -7,6 +8,7 @@ import {
   Paperclip,
   Info,
   Download,
+  LockKeyhole,
   X,
 } from "lucide-react";
 import { api } from "./api";
@@ -74,6 +76,8 @@ export default function Groups({
   onForward,
   latest = {},
   vaultKey,
+  sideSlot = null,
+  filter = "",
 }: {
   identity: Identity;
   contacts: Contact[];
@@ -83,9 +87,14 @@ export default function Groups({
   latest?: Record<string, number>;
   /** Encrypts this device's copy of group history. */
   vaultKey?: CryptoKey;
+  /** Wide screens: the app sidebar element the group list renders into. */
+  sideSlot?: HTMLElement | null;
+  /** The sidebar search text (filters the sidebar list). */
+  filter?: string;
 }) {
   const readSeq = useRoomRead(identity.card.id);
   const [rooms, setRooms] = useState<Group[]>([]),
+    [roomsLoaded, setRoomsLoaded] = useState(false),
     [selected, setSelected] = useState<string | null>(null),
     [creating, setCreating] = useState(false),
     [name, setName] = useState(""),
@@ -170,7 +179,10 @@ export default function Groups({
   }, []);
   async function refresh() {
     const r = await api(identity, "groups", {});
-    if (alive.current) setRooms(r.rooms);
+    if (alive.current) {
+      setRooms(r.rooms);
+      setRoomsLoaded(true);
+    }
     return r.rooms as Group[];
   }
   useEffect(() => {
@@ -715,6 +727,54 @@ export default function Groups({
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  // Wide screens list groups in the app sidebar (filtered by its search); phones list them here.
+  const sideQuery = filter.trim().replace(/^@/, "").toLowerCase();
+  const sortedRooms = [...rooms]
+    .filter(
+      (g) => !sideSlot || !sideQuery || g.name.toLowerCase().includes(sideQuery),
+    )
+    .sort((a, b) => {
+      const pa = gRows.order.indexOf(a.id),
+        pb = gRows.order.indexOf(b.id);
+      if (pa >= 0 || pb >= 0) return (pa < 0 ? 1e9 : pa) - (pb < 0 ? 1e9 : pb);
+      return (
+        (preview(b.id)?.time || b.last?.time || b.created) -
+        (preview(a.id)?.time || a.last?.time || a.created)
+      );
+    });
+  const roomRows = (
+    <>
+      {sortedRooms.map((g) => (
+        <GroupRow
+          key={g.id}
+          g={g}
+          me={identity.card.id}
+          preview={preview(g.id)}
+          nameOf={nameOf}
+          unread={g.id !== selected && roomUnread(readSeq, latest, g.id)}
+          pinned={shownPins.includes(g.id)}
+          extraClass={
+            (gRows.dragging === g.id ? " dragging" : "") +
+            (sideSlot && g.id === selected ? " selected" : "")
+          }
+          rowProps={gRows.props(g.id)}
+          onOpen={() => gRows.blocked() || choose(g)}
+        />
+      ))}
+      {gRows.menu && (
+        <ChatMenu
+          menu={gRows.menu}
+          pinned={gPins.pins.includes(menuRoom)}
+          index={shownPins.indexOf(menuRoom)}
+          count={shownPins.length}
+          unread={false}
+          onPin={() => gPins.toggle(menuRoom)}
+          onMove={(by) => gPins.move(menuRoom, by, knownRoom)}
+          close={gRows.close}
+        />
+      )}
+    </>
+  );
   return (
     <div className="groups-view">
       <header className="chat-header">
@@ -861,42 +921,20 @@ export default function Groups({
               </button>
             </div>
           )}
-          {[...rooms]
-            .sort((a, b) => {
-              const pa = gRows.order.indexOf(a.id),
-                pb = gRows.order.indexOf(b.id);
-              if (pa >= 0 || pb >= 0)
-                return (pa < 0 ? 1e9 : pa) - (pb < 0 ? 1e9 : pb);
-              return (
-                (preview(b.id)?.time || b.last?.time || b.created) -
-                (preview(a.id)?.time || a.last?.time || a.created)
-              );
-            })
-            .map((g) => (
-              <GroupRow
-                key={g.id}
-                g={g}
-                me={identity.card.id}
-                preview={preview(g.id)}
-                nameOf={nameOf}
-                unread={g.id !== selected && roomUnread(readSeq, latest, g.id)}
-                pinned={shownPins.includes(g.id)}
-                extraClass={gRows.dragging === g.id ? " dragging" : ""}
-                rowProps={gRows.props(g.id)}
-                onOpen={() => gRows.blocked() || choose(g)}
-              />
-            ))}
-          {gRows.menu && (
-            <ChatMenu
-              menu={gRows.menu}
-              pinned={gPins.pins.includes(menuRoom)}
-              index={shownPins.indexOf(menuRoom)}
-              count={shownPins.length}
-              unread={false}
-              onPin={() => gPins.toggle(menuRoom)}
-              onMove={(by) => gPins.move(menuRoom, by, knownRoom)}
-              close={gRows.close}
-            />
+          {sideSlot ? (
+            !!rooms.length &&
+            !creating && (
+              <div className="group-empty side-pick">
+                <Users size={40} />
+                <h2>Pick a group.</h2>
+                <p>Open one from the list on the left, or start a new one.</p>
+                <button className="primary" onClick={() => setCreating(true)}>
+                  New group
+                </button>
+              </div>
+            )
+          ) : (
+            roomRows
           )}
         </div>
       )}
@@ -917,19 +955,24 @@ export default function Groups({
       )}
       {group && (
         <>
-          <div className="group-roster">
-            {group.members.map((m) => (
-              <span key={m.id}>
-                {m.id === identity.card.id
-                  ? "You"
-                  : contacts.find((c) => c.card.id === m.id)?.card.name ||
-                    m.id.slice(0, 8)}
-                {m.state !== "active" ? ` (${m.state})` : ""}
-              </span>
-            ))}
-          </div>
-          <div className="privacy-strip">
-            Encrypted group messages · experimental · owner and admins sign every member change
+          <div
+            className="privacy-strip group-strip"
+            title="Owner and admins sign every member change"
+          >
+            <LockKeyhole size={13} />
+            <span>Encrypted group · experimental</span>
+            <span className="strip-roster">
+              {group.members
+                .map(
+                  (m) =>
+                    (m.id === identity.card.id
+                      ? "You"
+                      : contacts.find((c) => c.card.id === m.id)?.card.name ||
+                        m.id.slice(0, 8)) +
+                    (m.state !== "active" ? ` (${m.state})` : ""),
+                )
+                .join(", ")}
+            </span>
           </div>
           {!!hidden && (
             <div className="sync-error" role="status">
@@ -1211,6 +1254,27 @@ export default function Groups({
           )}
         </>
       )}
+      {sideSlot &&
+        createPortal(
+          <>
+            <div className="list-tabs">
+              <span>
+                Groups <b>{rooms.length}</b>
+              </span>
+              <Users size={15} />
+            </div>
+            <div className="conversations side-rows">
+              {roomRows}
+              {roomsLoaded && !rooms.length && (
+                <p className="side-empty">No groups yet.</p>
+              )}
+              {!!rooms.length && !sortedRooms.length && (
+                <p className="side-empty">No groups match your search.</p>
+              )}
+            </div>
+          </>,
+          sideSlot,
+        )}
     </div>
   );
 }

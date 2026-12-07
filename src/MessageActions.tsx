@@ -60,6 +60,66 @@ export default function MessageActions({
       document.removeEventListener("keydown", key);
     };
   }, [open]);
+  // Touch screens: press and hold a message to open this menu (as in other messengers).
+  useEffect(() => {
+    const bubble = root.current?.closest<HTMLElement>(
+      ".message-bubble, .group-bubble, .channel-post",
+    );
+    if (!bubble || !matchMedia("(hover: none)").matches) return;
+    let timer = 0,
+      x = 0,
+      y = 0,
+      fired = 0;
+    const clear = () => {
+      clearTimeout(timer);
+      timer = 0;
+    };
+    const start = (e: TouchEvent) => {
+      clear();
+      const t = e.target as Element;
+      if (
+        e.touches.length !== 1 ||
+        t.closest("button, a, input, textarea, label, video, audio, .message-menu")
+      )
+        return;
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        trigger.current?.click();
+        // Set after opening: the guard below must not swallow that click.
+        fired = Date.now();
+        navigator.vibrate?.(8);
+      }, 450);
+    };
+    const move = (e: TouchEvent) => {
+      const p = e.touches[0];
+      if (timer && p && Math.hypot(p.clientX - x, p.clientY - y) > 10) clear();
+    };
+    // The tap that ends a long press must not also act on the message.
+    const swallow = (e: Event) => {
+      if (Date.now() - fired < 700) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const noMenu = (e: Event) => e.preventDefault();
+    bubble.addEventListener("touchstart", start, { passive: true });
+    bubble.addEventListener("touchmove", move, { passive: true });
+    bubble.addEventListener("touchend", clear);
+    bubble.addEventListener("touchcancel", clear);
+    bubble.addEventListener("click", swallow, true);
+    bubble.addEventListener("contextmenu", noMenu);
+    return () => {
+      clear();
+      bubble.removeEventListener("touchstart", start);
+      bubble.removeEventListener("touchmove", move);
+      bubble.removeEventListener("touchend", clear);
+      bubble.removeEventListener("touchcancel", clear);
+      bubble.removeEventListener("click", swallow, true);
+      bubble.removeEventListener("contextmenu", noMenu);
+    };
+  }, []);
   const run = (f?: () => void) => () => {
     setOpen(false);
     f?.();

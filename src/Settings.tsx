@@ -7,7 +7,6 @@ import {
   KeyRound,
   LogOut,
   Pencil,
-  QrCode,
   Share2,
   ShieldCheck,
   Wallet,
@@ -163,16 +162,6 @@ export function SettingsSheet({
               <p className="me-id" title={card.id}>
                 <ShieldCheck size={13} /> {shortId(card.id)}
               </p>
-              <div className="me-actions">
-                <button type="button" onClick={() => setPage("edit")}>
-                  <Pencil size={17} />
-                  Edit
-                </button>
-                <button type="button" onClick={() => setPage("share")}>
-                  <QrCode size={17} />
-                  QR code
-                </button>
-              </div>
             </section>
             <div className="st-group">
               {row("edit", <Pencil size={17} />, "Name, username, photo")}
